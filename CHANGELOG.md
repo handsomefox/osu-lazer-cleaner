@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.1
+
+- Update the libraries that list folders, handle dates, unpack app updates, and read web
+  addresses, along with smaller dependencies. The web address library update clears a security
+  advisory, RUSTSEC-2026-0592.
+- Build with Rust 1.100.1.
+
 ## 1.8.0
 
 - On Windows, opening osu!lazer Cleaner while it is already open brings the open window to the
