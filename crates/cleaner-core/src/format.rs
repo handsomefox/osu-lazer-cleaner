@@ -35,7 +35,7 @@ pub fn seconds(ms: u64) -> String {
 /// they are looking at.
 #[must_use]
 pub fn local_time(at: jiff::Timestamp) -> String {
-    at.to_zoned(jiff::tz::TimeZone::system())
+    at.to_zoned_datetime(jiff::tz::TimeZone::system())
         .strftime("%Y-%m-%d %H:%M")
         .to_string()
 }

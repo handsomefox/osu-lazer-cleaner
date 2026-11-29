@@ -618,7 +618,7 @@ fn stamp_in_name(name: &str) -> Option<jiff::Timestamp> {
         .strip_suffix(BACKUP_SUFFIX)?;
     jiff::civil::DateTime::strptime("%Y%m%d-%H%M%S", stamp)
         .ok()?
-        .to_zoned(jiff::tz::TimeZone::UTC)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .ok()
         .map(|zoned| zoned.timestamp())
 }
