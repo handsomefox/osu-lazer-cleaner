@@ -1,6 +1,6 @@
 //! Builds realm-core's static C API library and generates Rust bindings for it.
 //!
-//! osu!lazer stores its library in a Realm database (file format 24, schema 52). No Rust
+//! osu!lazer stores its library in a Realm database (file format 24, schema 53). No Rust
 //! Realm SDK exists, so we bind realm-core's official C API (`src/realm.h`) — the surface
 //! Realm maintainers point non-SDK languages at.
 

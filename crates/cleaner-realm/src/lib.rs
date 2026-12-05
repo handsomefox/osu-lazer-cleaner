@@ -3,7 +3,7 @@
 //! The schema is discovered from the database file rather than declared in Rust. osu!lazer
 //! bumps its schema version regularly, and a tool that hardcodes the model classes breaks on
 //! every bump. Discovery via [`Realm::classes`] keeps us working: the sample library is at
-//! schema 51, where `RealmOnlineAsset` does not yet exist, while current lazer is at 52.
+//! schema 51, where `RealmOnlineAsset` does not yet exist, while current lazer is at 53.
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod fixture;
@@ -295,11 +295,11 @@ impl Realm {
 
     fn check_schema(&self) -> Result<(), RealmError> {
         let version = self.schema_version();
-        if version > 52 {
+        if version > 53 {
             return Err(RealmError::Core {
                 code: 0,
                 message: format!(
-                    "unsupported osu!lazer schema {version}; this build supports up to 52"
+                    "unsupported osu!lazer schema {version}; this build supports up to 53"
                 ),
             });
         }
@@ -1336,7 +1336,7 @@ mod tests {
             realm.read_library().unwrap().usage_counts[&restoration().hash],
             1
         );
-        assert_eq!(realm.schema_version(), 52);
+        assert_eq!(realm.schema_version(), 53);
     }
 
     #[test]
@@ -1472,7 +1472,7 @@ mod tests {
             assert!(named("Beatmap") > 0, "expected beatmaps");
             assert!(named("File") > 0, "expected file rows");
 
-            // osu!lazer was at schema 52 when this was written; older files are still readable.
+            // osu!lazer was at schema 53 when this was written; older files are still readable.
             assert!(realm.schema_version() > 0, "expected a real schema version");
         });
     }

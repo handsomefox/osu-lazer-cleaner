@@ -2,7 +2,7 @@
 //!
 //! The real database is someone's personal library and cannot be committed, so the tests that
 //! must run everywhere build one through the C API instead. The schema declared here is the
-//! part of osu!lazer's schema 52 this tool reads, and nothing else.
+//! part of osu!lazer's schema 53 this tool reads, and nothing else.
 //!
 //! Available only under the `test-support` feature, which `cleaner-core` turns on for its own
 //! tests. Nothing here is compiled into a release build.
@@ -138,7 +138,7 @@ fn empty_realm(path: &Path) -> Realm {
         let scheduler = make_noop_scheduler();
         sys::realm_config_set_path(config, raw_path.as_ptr());
         sys::realm_config_set_schema(config, schema);
-        sys::realm_config_set_schema_version(config, 52);
+        sys::realm_config_set_schema_version(config, 53);
         sys::realm_config_set_scheduler(config, scheduler);
         let ptr = sys::realm_open(config);
         sys::realm_release(config.cast());
@@ -226,7 +226,7 @@ fn add_difficulty(realm: &Realm, set: &value::Object, fixture: &SetFixture) {
         sys::realm_release(list.cast());
     }
 }
-/// Builds a library holding `sets`, at schema 52.
+/// Builds a library holding `sets`, at schema 53.
 ///
 /// The files are attached through [`Realm::restore_usages`], which is the same path a restore
 /// takes, so the fixture exercises no code the product does not.
