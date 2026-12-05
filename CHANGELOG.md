@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2
+
+- Scan and clean libraries from osu!lazer 2026.1203.0 and later. Those versions moved the
+  database to schema 53, and 1.8.1 refused to open it with "unsupported osu!lazer schema 53".
+- Update the library that handles dates.
+
 ## 1.8.1
 
 - Update the libraries that list folders, handle dates, unpack app updates, and read web
