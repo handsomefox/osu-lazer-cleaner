@@ -51,7 +51,7 @@ impl Category {
         }
     }
 
-    /// One sentence describing what removing this category does.
+    /// A short description of what removing this category does.
     #[must_use]
     pub fn description(self) -> &'static str {
         match self {
@@ -66,7 +66,8 @@ impl Category {
             }
             Self::Junk => "Operating-system leftovers such as thumbs.db and .DS_Store.",
             Self::Unreferenced => {
-                "Files no beatmap, skin, or replay refers to any more. Always safe."
+                "Files no beatmap, skin, or replay refers to any more. Always safe. Most go away \
+                 on their own the next time osu!lazer starts."
             }
         }
     }

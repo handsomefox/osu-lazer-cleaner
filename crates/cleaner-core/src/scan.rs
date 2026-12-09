@@ -499,8 +499,10 @@ fn read_source(path: &Path, stop_at_hit_objects: bool) -> Option<String> {
 
 /// Finds blobs on disk that no usage points at.
 ///
-/// lazer sweeps these itself on every startup, so a healthy library has none. They appear when
-/// a previous clean was interrupted, or when lazer crashed mid-import.
+/// lazer deletes a blob only at startup, and only once its `File` row has no usages left. So
+/// these pile up between a removal inside the game, such as "remove all videos", and the game's
+/// next start. A blob written by an import that never committed has no `File` row at all, and
+/// lazer never removes it.
 ///
 /// A blob modified less than [`UNREFERENCED_MIN_AGE`] before `now` is left out. lazer writes a
 /// blob before the transaction that adds its usage commits, so a new one is likely an import
