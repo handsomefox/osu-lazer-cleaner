@@ -26,13 +26,13 @@ cmake = "=0.1.58"
 eframe = { version = "=0.37.0", default-features = false, features = ["clipboard", "default_fonts", "glow", "links", "persistence", "wayland", "x11"] }
 egui_extras = { version = "=0.37.0", features = ["image"] }
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
-jiff = { version = "=1.0.3", features = ["serde"] }
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
-sha2 = "=0.11.1"
+jiff = { version = "=1.1.1", features = ["serde"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
 tempfile = "=3.27.0"
 thiserror = "=2.0.21"
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 walkdir = "=2.5.1"
 windows-sys = { version = "=0.61.2", features = [
     "Win32_Foundation",
