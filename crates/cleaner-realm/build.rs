@@ -28,13 +28,13 @@ fn main() {
     // Watching the checkout also covers submodule updates and vendored dependencies.
     println!("cargo:rerun-if-changed={}", vendor.display());
 
-    patch_realm_core(&vendor);
     let build_dir = build_realm_core(&vendor);
     emit_link_flags(&build_dir);
     generate_bindings(&vendor, &header);
 }
 
-/// Makes realm-core compile under clang-cl, which the Windows cross-build uses.
+/// Makes realm-core compile under clang-cl, which the Windows cross-build uses, and returns the
+/// overlay file that clang-cl must read.
 ///
 /// `array.hpp` returns `-0x8000000000000000LL` for the 64-bit lower bound, but the literal
 /// `0x8000000000000000` is 9223372036854775808 and does not fit in `long long`, so the
@@ -42,29 +42,38 @@ fn main() {
 /// function, which is where realm-core uses it. `-0x7fffffffffffffffLL - 1` is the same value
 /// and is well-formed everywhere.
 ///
-/// The equivalent diff is kept at `patches/0001-clang-cl-compat.patch` for review. It is
-/// applied here in Rust rather than shelled out to `git apply` or `patch` so that the build
-/// does not depend on either tool being installed. Rewriting is skipped when the fix is
-/// already present, so repeat builds do not rewrite an already-patched file.
-fn patch_realm_core(vendor: &Path) {
+/// The fixed header goes to `OUT_DIR`, and a clang VFS overlay puts it in place of the original,
+/// so the build never modifies the submodule.
+fn overlay_patched_array_header(vendor: &Path) -> PathBuf {
     const BROKEN: &str = "return -0x8000000000000000LL;";
     const FIXED: &str = "return -0x7fffffffffffffffLL - 1;";
 
-    let target = vendor.join("src/realm/array.hpp");
-    let source = std::fs::read_to_string(&target).expect("failed to read realm-core array.hpp");
+    let original = vendor.join("src/realm/array.hpp");
+    let source = std::fs::read_to_string(&original).expect("failed to read realm-core array.hpp");
+    assert!(
+        source.contains(BROKEN),
+        "the literal to patch is not in {}; realm-core may have changed upstream and this patch \
+         needs revisiting",
+        original.display()
+    );
 
-    if !source.contains(BROKEN) {
-        assert!(
-            source.contains(FIXED),
-            "neither the original nor the patched literal found in {}; realm-core may have \
-             changed upstream and this patch needs revisiting",
-            target.display()
-        );
-        return;
-    }
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR is always set by cargo"));
+    let patched = out.join("array.hpp");
+    let overlay = out.join("realm-overlay.yaml");
+    std::fs::write(&patched, source.replace(BROKEN, FIXED))
+        .expect("failed to write the patched array.hpp");
+    // Debug formatting quotes and escapes the paths the way YAML's double-quoted strings need.
+    std::fs::write(
+        &overlay,
+        format!(
+            "{{ version: 0, roots: [{{ type: file, name: {:?}, external-contents: {:?} }}] }}\n",
+            original.display().to_string(),
+            patched.display().to_string()
+        ),
+    )
+    .expect("failed to write the realm-core overlay");
 
-    std::fs::write(&target, source.replace(BROKEN, FIXED))
-        .expect("failed to patch realm-core array.hpp");
+    overlay
 }
 
 /// Compiles `RealmFFIStatic` and its dependencies, returning the `CMake` build directory.
@@ -83,6 +92,10 @@ fn build_realm_core(vendor: &Path) -> PathBuf {
         // Skip the test suite, tools, and the bson external they pull in.
         .define("REALM_BUILD_LIB_ONLY", "ON")
         .define("REALM_NO_TESTS", "ON")
+        // With bison 3.8.2 or flex 2.6.4 installed, realm-core regenerates its checked-in parser
+        // inside the submodule. Hiding both tools makes every machine build the same sources.
+        .define("CMAKE_DISABLE_FIND_PACKAGE_BISON", "ON")
+        .define("CMAKE_DISABLE_FIND_PACKAGE_FLEX", "ON")
         // realm-core's vendored externals predate CMake 4's policy floor.
         .define("CMAKE_POLICY_VERSION_MINIMUM", "3.5")
         // Always build realm-core optimised, whichever profile cargo is using. We never debug
@@ -106,6 +119,12 @@ fn build_realm_core(vendor: &Path) -> PathBuf {
         // anything from 2008 onwards. The natively built CI artifact does not carry that
         // floor, so this only affects locally cross-compiled executables.
         config.cxxflag("/clang:-msse4.2");
+
+        let overlay = overlay_patched_array_header(vendor);
+        config.cxxflag(format!(
+            "-Xclang -ivfsoverlay -Xclang \"{}\"",
+            overlay.display()
+        ));
     }
 
     config.build()
