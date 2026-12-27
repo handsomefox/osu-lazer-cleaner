@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "cleaner-app"
-version = "1.8.2"
+version = "1.8.3"
 dependencies = [
  "app-diagnostics",
  "app-folders",
@@ -428,7 +428,7 @@ dependencies = [
 
 [[package]]
 name = "cleaner-core"
-version = "1.8.2"
+version = "1.8.3"
 dependencies = [
  "app-folders",
  "app-paths",
@@ -447,7 +447,7 @@ dependencies = [
 
 [[package]]
 name = "cleaner-realm"
-version = "1.8.2"
+version = "1.8.3"
 dependencies = [
  "bindgen",
  "cmake",

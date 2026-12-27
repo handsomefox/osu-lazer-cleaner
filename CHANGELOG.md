@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.3
+
+- **Unreferenced files** says that most of them go away on their own the next time osu!lazer starts.
+- Update the libraries that read JSON, check file hashes, and handle dates, along with smaller
+  dependencies. The JSON library update clears three security advisories: RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650, and RUSTSEC-2026-0659.
+
 ## 1.8.2
 
 - Scan and clean libraries from osu!lazer 2026.1203.0 and later. Those versions moved the
