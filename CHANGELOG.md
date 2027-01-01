@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.4
+
+- Use the app's Windows manifest, which earlier builds stored under a name that Windows ignores. It
+  lets the app open paths longer than 260 characters on systems that allow them.
+- Update the libraries that draw the window, list folders, and call Windows, along with smaller
+  dependencies. A folder that is swapped for a link while the app scans it is no longer followed.
+
 ## 1.8.3
 
 - **Unreferenced files** says that most of them go away on their own the next time osu!lazer starts.
